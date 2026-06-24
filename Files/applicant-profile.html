@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Applicant Profile | QuantPath</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="profile-page">
+    <header class="site-header compact">
+      <a class="brand" href="index.html" aria-label="QuantPath home">
+        <span class="brand-mark">Q</span>
+        <span>QuantPath</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="index.html">Landing</a>
+        <a href="#evaluation-blueprint">Evaluation Blueprint</a>
+        <a class="nav-cta" href="applicant-profile.html">Applicant Profile</a>
+      </nav>
+    </header>
+
+    <main class="profile-shell">
+      <section class="profile-intro">
+        <p class="eyebrow">Applicant Profile</p>
+          <h1>Build an evidence-backed MFE profile.</h1>
+          <p>Complete the academic, experience, and application signals below. QuantPath returns profile-fit bands and gaps, not admission probabilities.</p>
+      </section>
+
+      <section class="evaluation-blueprint" id="evaluation-blueprint">
+        <div class="blueprint-copy">
+          <p class="eyebrow">Evaluation Blueprint</p>
+          <h2>How QuantPath reads a user profile and turns it into university targets.</h2>
+          <p>
+            A strong MFE application is not just a CGPA. We evaluate the applicant as a portfolio of evidence: academic rigor, quantitative proof, research depth, market exposure, technical skill, testing strength, and realistic program fit. Each signal is scored separately, then combined into a readiness view that helps users decide where to apply and what to improve first.
+          </p>
+        </div>
+
+        <div class="blueprint-grid">
+          <article class="blueprint-card">
+            <span>01</span>
+            <h3>User inputs become QuantPath-style profile objects</h3>
+            <p>
+              The profile is organized like the GitHub repo's UserProfile: personal details, GPA, majors, GRE/TOEFL scores, transcript-style course categories, work experience, and projects. This keeps the browser form consistent with the YAML profile structure used by QuantPath's CLI.
+            </p>
+          </article>
+          <article class="blueprint-card">
+            <span>02</span>
+            <h3>Academic readiness follows five weighted dimensions</h3>
+            <p>
+              The core evaluator scores math at 30%, statistics at 20%, computer science at 20%, finance/economics at 15%, and GPA at 15%. Within those dimensions, categories like calculus, linear algebra, probability, stochastic calculus, time series, C++, Python, derivatives, and risk management are treated as separate factors.
+            </p>
+          </article>
+          <article class="blueprint-card">
+            <span>03</span>
+            <h3>Research and internships strengthen profile evidence</h3>
+            <p>
+              The prototype uses GPA, GRE Quant, institution context, major relevance, internship quality, and research/project evidence to describe readiness. These signals improve alignment; they are not converted into a claimed probability of admission.
+            </p>
+          </article>
+          <article class="blueprint-card">
+            <span>04</span>
+            <h3>Universities are ranked by academic and prerequisite fit</h3>
+            <p>
+              This browser prototype has no calibrated admissions model. It ranks a 12-program catalog using GPA alignment, prerequisite coverage, academic readiness, and demonstrated evidence, then labels matches Ambitious, Competitive Fit, or Strong Fit.
+            </p>
+          </article>
+        </div>
+
+        <div class="evaluation-flow" aria-label="Profile evaluation flow">
+          <div>
+            <strong>Profile Normalization</strong>
+            <p>Convert CGPA scales, university selectivity, and experience types into comparable inputs.</p>
+          </div>
+          <div>
+            <strong>Dimension Scoring</strong>
+            <p>Score math, statistics, computer science, finance/economics, and GPA using the repo weights.</p>
+          </div>
+          <div>
+            <strong>Program Matching</strong>
+            <p>Match required prerequisites and compute fit from GPA alignment, prerequisite depth, academic readiness, and profile evidence.</p>
+          </div>
+          <div>
+            <strong>Target List</strong>
+            <p>Suggest a balanced school mix and the highest-leverage gaps to fix before applying.</p>
+          </div>
+        </div>
+
+        <div class="targeting-panel">
+          <div>
+            <p class="eyebrow">Recommendation logic</p>
+            <h3>How target universities are suggested</h3>
+            <p>
+              The prototype follows QuantPath's evaluator structure while removing the uncalibrated probability term. Program alignment uses GPA alignment, prerequisite coverage and course depth, the five academic dimensions, and demonstrated research/project/work evidence. Completeness controls how confident the explanation can be.
+            </p>
+          </div>
+          <ul>
+            <li><strong>Ambitious:</strong> meaningful academic, prerequisite, or selectivity gaps remain.</li>
+            <li><strong>Competitive Fit:</strong> the submitted evidence aligns with many program expectations, but admission remains uncertain.</li>
+            <li><strong>Strong Fit:</strong> the profile aligns well within this prototype catalog. This is never a guarantee or a “safety.”</li>
+            <li><strong>Gap actions:</strong> factors below the repo's gap threshold, especially missing prerequisites such as probability, linear algebra, C++/Python, time series, derivatives, or stochastic processes.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <form class="profile-form" id="profileForm">
+          <section class="form-section resume-import">
+            <div class="section-title">
+              <span>00</span>
+              <h2>Resume Autofill</h2>
+            </div>
+            <p class="form-note"><strong>Private by design:</strong> PDF and text files are processed only in this browser and are not uploaded. Text-based PDFs, TXT, and MD are supported; scanned/image-only PDFs require OCR and cannot be read here. Review every autofilled field.</p>
+            <div class="resume-tools">
+              <label class="file-drop">
+                <span>Upload resume</span>
+                <input id="resumeFile" type="file" accept=".txt,.md,.pdf">
+              </label>
+              <label>
+                Paste resume text
+                <textarea id="resumeText" rows="5" placeholder="Paste resume content here if a text-based PDF cannot be read directly."></textarea>
+              </label>
+            </div>
+            <div class="resume-actions">
+              <button class="button primary" id="parseResume" type="button">Autofill Profile</button>
+              <button class="button ghost" id="clearResumeText" type="button">Clear Text</button>
+            </div>
+            <p class="copy-status left" id="resumeStatus" role="status"></p>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title"><span>01</span><h2>Application Context</h2></div>
+            <div class="field-grid three">
+              <label for="applicantStatus">Applicant status<select id="applicantStatus" name="applicantStatus"><option value="">Select status</option><option>International / visa required</option><option>Domestic / permanent resident</option></select></label>
+              <label for="classRank">Class rank percentile<input id="classRank" name="classRank" type="number" min="1" max="100" placeholder="e.g. 90"></label>
+              <label for="applicationRound">Application round<select id="applicationRound" name="applicationRound"><option value="">Select round</option><option>Early / priority</option><option>Round 1</option><option>Round 2</option><option>Round 3 / late</option></select></label>
+              <label for="sopQuality">Statement of purpose readiness<select id="sopQuality" name="sopQuality"><option value="">Not assessed</option><option value="1">Early ideas only</option><option value="2">First draft</option><option value="3">Clear goals and evidence</option><option value="4">Tailored and reviewed</option><option value="5">Exceptional and program-specific</option></select></label>
+              <label for="lorStrength">Recommendation strength<select id="lorStrength" name="lorStrength"><option value="">Not assessed</option><option value="1">Generic / uncertain</option><option value="2">Course-level familiarity</option><option value="3">Specific academic or work evidence</option><option value="4">Strong direct supervision</option><option value="5">Exceptional comparative endorsement</option></select></label>
+              <label for="careerAlignment">Career-goal alignment<select id="careerAlignment" name="careerAlignment"><option value="">Not assessed</option><option value="1">Exploratory</option><option value="2">Broad finance interest</option><option value="3">Defined quant direction</option><option value="4">Evidence-backed quant goal</option><option value="5">Program-specific and credible</option></select></label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span>02</span>
+              <h2>Identity</h2>
+            </div>
+            <div class="field-grid two">
+              <label>
+                Full name
+                <input name="fullName" type="text" placeholder="Aarav Mehta">
+              </label>
+              <label>
+                Target intake
+                <select name="intake">
+                  <option>Fall 2027</option>
+                  <option>Spring 2027</option>
+                  <option>Fall 2028</option>
+                </select>
+              </label>
+              <label>
+                Country / region
+                <input name="country" type="text" placeholder="India">
+              </label>
+              <label>
+                Target role
+                <select name="role">
+                  <option>Quant Research</option>
+                  <option>Quant Trading</option>
+                  <option>Risk Analytics</option>
+                  <option>Financial Engineering</option>
+                  <option>Data Science in Finance</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span>03</span>
+              <h2>University and Academics</h2>
+            </div>
+            <div class="field-grid three">
+              <label>
+                University
+                <input name="university" type="text" placeholder="University of Mumbai">
+              </label>
+              <label>
+                Degree / major
+                <input name="major" type="text" placeholder="B.Tech Computer Science">
+              </label>
+              <label>
+                University tier
+                <select name="uniTier">
+                  <option value="">Select context</option>
+                  <option value="5">Globally elite / most selective national institution</option>
+                  <option value="4">Highly selective national institution</option>
+                  <option value="3">Selective national or strong regional institution</option>
+                  <option value="2">Regional institution with established outcomes</option>
+                  <option value="1">Institution context not represented above</option>
+                </select>
+              </label>
+              <label for="cgpa">
+                CGPA <span class="required-mark">Required</span>
+                <input id="cgpa" name="cgpa" type="number" min="0" max="10" step="0.01" placeholder="8.70" aria-describedby="cgpaError">
+                <small class="field-error" id="cgpaError"></small>
+              </label>
+              <label>
+                GPA scale
+                <select name="scale">
+                  <option value="10" selected>10 point</option>
+                  <option value="4">4 point</option>
+                  <option value="100">Percentage</option>
+                </select>
+              </label>
+              <label>
+                Quant coursework depth
+                <select name="coursework">
+                  <option value="5">Real analysis, stochastic calc, optimization</option>
+                  <option value="4" selected>Probability, stats, linear algebra, ML</option>
+                  <option value="3">Core math + programming</option>
+                  <option value="2">Some math, light coding</option>
+                  <option value="1">Limited quant coursework</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span>04</span>
+              <h2>Transcript Course Categories</h2>
+            </div>
+            <p class="form-note">Select broad categories, then add transcript evidence below. Course level and grade carry more weight than presence alone. At least one category or course entry is required.</p>
+            <div class="course-category-grid">
+              <fieldset>
+                <legend>Math 30%</legend>
+                <label><input type="checkbox" name="courseCategory" value="calculus"> Calculus</label>
+                <label><input type="checkbox" name="courseCategory" value="linear_algebra"> Linear algebra</label>
+                <label><input type="checkbox" name="courseCategory" value="probability"> Probability</label>
+                <label><input type="checkbox" name="courseCategory" value="ode"> ODE / PDE</label>
+                <label><input type="checkbox" name="courseCategory" value="real_analysis"> Real analysis</label>
+                <label><input type="checkbox" name="courseCategory" value="numerical_analysis"> Numerical analysis</label>
+                <label><input type="checkbox" name="courseCategory" value="stochastic_processes"> Stochastic processes</label>
+                <label><input type="checkbox" name="courseCategory" value="stochastic_calculus"> Stochastic calculus</label>
+                <label><input type="checkbox" name="courseCategory" value="optimization"> Optimization</label>
+              </fieldset>
+              <fieldset>
+                <legend>Statistics 20%</legend>
+                <label><input type="checkbox" name="courseCategory" value="statistics"> Mathematical statistics</label>
+                <label><input type="checkbox" name="courseCategory" value="regression"> Regression</label>
+                <label><input type="checkbox" name="courseCategory" value="time_series"> Time series</label>
+                <label><input type="checkbox" name="courseCategory" value="econometrics"> Econometrics</label>
+                <label><input type="checkbox" name="courseCategory" value="stat_learning"> Statistical learning / ML</label>
+                <label><input type="checkbox" name="courseCategory" value="stat_computing"> Statistical computing</label>
+              </fieldset>
+              <fieldset>
+                <legend>Computer Science 20%</legend>
+                <label><input type="checkbox" name="courseCategory" value="programming_cpp"> C++ programming</label>
+                <label><input type="checkbox" name="courseCategory" value="programming_python"> Python or R programming</label>
+                <label><input type="checkbox" name="courseCategory" value="data_structures"> Data structures</label>
+                <label><input type="checkbox" name="courseCategory" value="algorithms"> Algorithms</label>
+                <label><input type="checkbox" name="courseCategory" value="machine_learning"> Machine learning</label>
+                <label><input type="checkbox" name="courseCategory" value="software_engineering"> Software engineering / database</label>
+              </fieldset>
+              <fieldset>
+                <legend>Finance/Econ 15%</legend>
+                <label><input type="checkbox" name="courseCategory" value="microeconomics"> Micro / macroeconomics</label>
+                <label><input type="checkbox" name="courseCategory" value="finance"> Investments / finance</label>
+                <label><input type="checkbox" name="courseCategory" value="derivatives"> Derivatives</label>
+                <label><input type="checkbox" name="courseCategory" value="portfolio_theory"> Portfolio theory</label>
+                <label><input type="checkbox" name="courseCategory" value="risk_management"> Risk management</label>
+                <label><input type="checkbox" name="courseCategory" value="financial_econometrics"> Financial econometrics</label>
+              </fieldset>
+            </div>
+            <div class="transcript-builder">
+              <div class="subsection-heading">
+                <div><h3>Transcript evidence</h3><p>Add the courses that best demonstrate quantitative preparation.</p></div>
+                <button class="button ghost" id="addCourse" type="button">Add course</button>
+              </div>
+              <div id="courseRows" class="course-rows"></div>
+              <p class="field-error" id="courseError" role="alert"></p>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span>05</span>
+              <h2>Research Papers</h2>
+            </div>
+            <div class="field-grid two">
+              <label>
+                Papers written
+                <input name="papers" type="number" min="0" max="20" value="0">
+              </label>
+              <label>
+                Publication quality
+                <select name="paperQuality">
+                  <option value="5">Peer-reviewed / conference</option>
+                  <option value="4">Working paper with advisor</option>
+                  <option value="3">Independent preprint/project paper</option>
+                  <option value="2">Class research report</option>
+                  <option value="1" selected>None yet</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Research themes
+              <textarea name="researchThemes" rows="3" placeholder="Market microstructure, volatility forecasting, deep hedging..."></textarea>
+            </label>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span>06</span>
+              <h2>Best Projects</h2>
+            </div>
+            <p class="form-note">Add the strongest projects that prove quant, programming, research, or finance ability. Prioritize shipped models, papers, dashboards, backtests, pricing engines, and measurable outcomes.</p>
+            <div class="projects-list">
+              <article class="project-card">
+                <div class="field-grid two">
+                  <label>
+                    Project name
+                    <input name="projectName1" type="text" placeholder="Options Pricing Engine">
+                  </label>
+                  <label>
+                    Project type
+                    <select name="projectType1">
+                      <option value="5">Quant finance / pricing / risk</option>
+                      <option value="4">ML / data science</option>
+                      <option value="3" selected>Software / analytics</option>
+                      <option value="2">Academic class project</option>
+                      <option value="1">Other</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  Description and impact
+                  <textarea name="projectDescription1" rows="3" placeholder="Monte Carlo and Black-Scholes options pricing in Python/C++; variance reduction; backtested hedging error..."></textarea>
+                </label>
+                <div class="field-grid two">
+                  <label>
+                    Technical depth
+                    <select name="projectDepth1">
+                      <option value="5">Production-grade or research-grade</option>
+                      <option value="4">Strong implementation with metrics</option>
+                      <option value="3" selected>Working prototype</option>
+                      <option value="2">Course/demo level</option>
+                      <option value="1">Concept only</option>
+                    </select>
+                  </label>
+                  <label>
+                    Link
+                    <input name="projectLink1" type="url" placeholder="https://github.com/you/project">
+                  </label>
+                </div>
+              </article>
+
+              <article class="project-card">
+                <div class="field-grid two">
+                  <label>
+                    Project name
+                    <input name="projectName2" type="text" placeholder="Portfolio Optimizer">
+                  </label>
+                  <label>
+                    Project type
+                    <select name="projectType2">
+                      <option value="5">Quant finance / pricing / risk</option>
+                      <option value="4" selected>ML / data science</option>
+                      <option value="3">Software / analytics</option>
+                      <option value="2">Academic class project</option>
+                      <option value="1">Other</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  Description and impact
+                  <textarea name="projectDescription2" rows="3" placeholder="Mean-variance optimizer, risk constraints, factor exposure dashboard, Sharpe comparison..."></textarea>
+                </label>
+                <div class="field-grid two">
+                  <label>
+                    Technical depth
+                    <select name="projectDepth2">
+                      <option value="5">Production-grade or research-grade</option>
+                      <option value="4">Strong implementation with metrics</option>
+                      <option value="3" selected>Working prototype</option>
+                      <option value="2">Course/demo level</option>
+                      <option value="1">Concept only</option>
+                    </select>
+                  </label>
+                  <label>
+                    Link
+                    <input name="projectLink2" type="url" placeholder="https://github.com/you/project">
+                  </label>
+                </div>
+              </article>
+
+              <article class="project-card optional-project">
+                <div class="field-grid two">
+                  <label>
+                    Project name
+                    <input name="projectName3" type="text" placeholder="Volatility Forecasting Study">
+                  </label>
+                  <label>
+                    Project type
+                    <select name="projectType3">
+                      <option value="5">Quant finance / pricing / risk</option>
+                      <option value="4">ML / data science</option>
+                      <option value="3" selected>Software / analytics</option>
+                      <option value="2">Academic class project</option>
+                      <option value="1">Other</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  Description and impact
+                  <textarea name="projectDescription3" rows="3" placeholder="GARCH/LSTM volatility model, walk-forward validation, error metrics, trading implication..."></textarea>
+                </label>
+                <div class="field-grid two">
+                  <label>
+                    Technical depth
+                    <select name="projectDepth3">
+                      <option value="5">Production-grade or research-grade</option>
+                      <option value="4">Strong implementation with metrics</option>
+                      <option value="3" selected>Working prototype</option>
+                      <option value="2">Course/demo level</option>
+                      <option value="1">Concept only</option>
+                    </select>
+                  </label>
+                  <label>
+                    Link
+                    <input name="projectLink3" type="url" placeholder="https://github.com/you/project">
+                  </label>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span>07</span>
+              <h2>Internship Experience</h2>
+            </div>
+            <div class="field-grid three">
+              <label>
+                Internships
+                <input name="internships" type="number" min="0" max="10" value="0">
+              </label>
+              <label>
+                Best internship type
+                <select name="internshipQuality">
+                  <option value="5">Quant fund / trading desk</option>
+                  <option value="4">Bank, fintech, analytics, research</option>
+                  <option value="3">Data / software internship</option>
+                  <option value="2">Business or operations</option>
+                  <option value="1" selected>No internship yet</option>
+                </select>
+              </label>
+              <label>
+                Months of experience
+                <input name="internshipMonths" type="number" min="0" max="48" value="0">
+              </label>
+            </div>
+            <label>
+              Internship highlights
+              <textarea name="internshipHighlights" rows="3" placeholder="Built option pricing dashboard, automated VaR reports, researched factor signals..."></textarea>
+            </label>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span>08</span>
+              <h2>Job Experience</h2>
+            </div>
+            <div class="field-grid three">
+              <label>
+                Full-time years
+                <input name="jobYears" type="number" min="0" max="15" step="0.5" value="0">
+              </label>
+              <label>
+                Job relevance
+                <select name="jobQuality">
+                  <option value="5">Quant / systematic finance</option>
+                  <option value="4">Data science / engineering in finance</option>
+                  <option value="3">Software / analytics</option>
+                  <option value="2">Adjacent business role</option>
+                  <option value="1" selected>No full-time role</option>
+                </select>
+              </label>
+              <label>
+                Leadership signal
+                <select name="leadership">
+                  <option value="5">Led measurable projects or teams</option>
+                  <option value="4">Owned a production workflow</option>
+                  <option value="3">Strong individual contributor</option>
+                  <option value="2">Some responsibility</option>
+                  <option value="1" selected>Early stage</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span>09</span>
+              <h2>Extracurriculars and Leadership</h2>
+            </div>
+            <div class="field-grid two">
+              <label>
+                Clubs, competitions, or leadership
+                <textarea name="extracurriculars" rows="4" placeholder="Quant finance club, hackathons, trading competitions, math olympiad, teaching assistantship, student leadership..."></textarea>
+              </label>
+              <label>
+                Distinctions and awards
+                <textarea name="awards" rows="4" placeholder="Dean's list, scholarships, competition ranks, research awards, coding contest results..."></textarea>
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-title">
+              <span>10</span>
+              <h2>Tests and Application Strategy</h2>
+            </div>
+            <div class="field-grid three">
+              <label for="greQuant">
+                GRE Quant <span class="required-mark">Required</span>
+                <input id="greQuant" name="greQuant" type="number" min="130" max="170" placeholder="168" aria-describedby="greError">
+                <small class="field-error" id="greError"></small>
+              </label>
+              <label>
+                TOEFL / IELTS equivalent
+                <input name="english" type="number" min="0" max="120" placeholder="108">
+              </label>
+              <label>
+                Application budget
+                <input name="budget" type="number" min="0" max="10000" step="50" value="1500">
+              </label>
+            </div>
+          </section>
+        </form>
+
+        <aside class="readiness-panel" aria-live="polite">
+          <div class="score-card">
+            <span class="mini-label">Profile completeness</span>
+            <div class="score-ring" id="scoreRing" style="--score: 73">
+              <strong id="scoreValue">73</strong>
+              <span>/100</span>
+            </div>
+            <p id="scoreLabel">Complete the required evidence to unlock matches.</p>
+          </div>
+
+          <div class="recommendation-block">
+            <h2>Suggested school mix</h2>
+            <div class="mix-bars">
+              <div><span>Ambitious</span><b id="reachCount">0</b></div>
+              <div><span>Competitive</span><b id="targetCount">0</b></div>
+              <div><span>Strong fit</span><b id="safetyCount">0</b></div>
+            </div>
+          </div>
+
+          <div class="recommendation-block">
+            <h2>Realistic universities</h2>
+            <ul class="university-list" id="universityList"></ul>
+          </div>
+
+          <div class="recommendation-block methodology-note">
+            <h2>Methodology match</h2>
+            <p>This 12-program prototype follows QuantPath's five academic dimensions and prerequisite taxonomy. It reports heuristic alignment bands only. Trained LR/GPBoost models, confidence intervals, and a larger verified program catalog require a backend and are not simulated here.</p>
+          </div>
+
+          <div class="recommendation-block">
+            <h2>Profile dimensions</h2>
+            <ul class="dimension-list" id="dimensionList"></ul>
+          </div>
+
+          <div class="recommendation-block">
+            <h2>Next best actions</h2>
+            <ol class="action-list" id="actionList"></ol>
+          </div>
+
+          <div class="completion-gate">
+            <h2>Before results</h2>
+            <p id="missingCriticalList">CGPA, GRE Quant, and coursework evidence are required.</p>
+            <label class="acknowledgment"><input id="methodAck" type="checkbox"> I understand these are profile-fit estimates, not calibrated admission predictions.</label>
+          </div>
+          <button class="button primary full" id="copySummary" type="button">Copy Profile Summary</button>
+          <button class="button primary full complete-button" id="completeApplication" type="button">Okay, Complete Application</button>
+          <button class="button ghost full" id="downloadData" type="button">Download My Data</button>
+          <button class="button danger full" id="deleteData" type="button">Delete Local Profile</button>
+          <p class="autosave-status" id="autosaveStatus" role="status">Changes are saved locally in this browser.</p>
+          <p class="copy-status" id="copyStatus" role="status"></p>
+        </aside>
+      </section>
+    </main>
+
+    <script src="assets/pdf.worker.js"></script>
+    <script src="assets/pdf.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

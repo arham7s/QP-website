@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>University Matches | QuantPath</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="profile-page results-page">
+    <header class="site-header compact">
+      <a class="brand" href="index.html" aria-label="QuantPath home">
+        <span class="brand-mark">Q</span>
+        <span>QuantPath</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="applicant-profile.html">Edit Application</a>
+        <a class="nav-cta" href="results.html">Results</a>
+      </nav>
+    </header>
+
+    <main class="results-shell">
+      <section class="results-hero">
+        <div>
+          <p class="eyebrow">Application Results</p>
+          <h1>Your closest university matches.</h1>
+          <p id="resultIntro">Ranked by academic alignment, prerequisite coverage, and submitted evidence.</p>
+        </div>
+        <div class="result-score-card">
+          <span class="mini-label">Profile completeness</span>
+          <strong id="resultScore">--</strong>
+          <p id="resultProfileLine">Complete the application to generate results.</p>
+        </div>
+      </section>
+
+      <section class="method-disclosure" role="note">
+        <div><strong>Profile fit, not an admission prediction</strong><p>These are heuristic alignment estimates from the information you entered. Actual outcomes depend on essays, recommendations, applicant pool, interviews, institutional priorities, and factors this prototype does not capture.</p></div>
+        <div class="provenance" id="provenance">Prototype heuristic fit model v2</div>
+      </section>
+
+      <section class="results-layout">
+        <aside class="results-summary">
+          <div class="recommendation-block">
+            <h2>Applicant</h2>
+            <dl class="applicant-facts" id="applicantFacts"></dl>
+          </div>
+
+          <div class="recommendation-block">
+            <h2>School mix</h2>
+            <div class="mix-bars">
+              <div><span>Ambitious</span><b id="resultReach">0</b></div>
+              <div><span>Competitive</span><b id="resultTarget">0</b></div>
+              <div><span>Strong fit</span><b id="resultSafety">0</b></div>
+            </div>
+          </div>
+
+          <div class="recommendation-block">
+            <h2>Next best actions</h2>
+            <ol class="action-list" id="resultActions"></ol>
+          </div>
+          <div class="recommendation-block">
+            <h2>Data controls</h2>
+            <button class="button ghost full" id="downloadResults" type="button">Download Results</button>
+            <button class="button danger full" id="deleteResults" type="button">Delete Local Profile</button>
+          </div>
+        </aside>
+
+        <section class="ranked-results">
+          <div class="results-toolbar">
+            <div>
+              <p class="eyebrow">Ranked List</p>
+              <h2>Closest profile alignment first</h2>
+            </div>
+            <a class="button ghost" href="applicant-profile.html">Edit Application</a>
+          </div>
+          <ol class="match-list" id="matchList"></ol>
+          <div class="empty-results" id="emptyResults">
+            <h2>No completed application found.</h2>
+            <p>Go back to the Applicant Profile page, fill the form, then press Okay, Complete Application.</p>
+            <a class="button primary" href="applicant-profile.html">Open Application</a>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="results.js"></script>
+  </body>
+</html>
